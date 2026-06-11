@@ -1,0 +1,27 @@
+// ── Coral de ejemplo en Mi menor (válido) ──────────────────
+// Las voces siempre van en orden SATB: SOPRANO, ALTO, TENOR, BASS
+
+CHORALE JesuMeineFreude {
+    KEY E MINOR
+    TEMPO 72
+    TIME 4/4
+
+    MEASURE 1 {
+        CHORD QUARTER { SOPRANO B4 ALTO G4 TENOR E4 BASS E3 };
+        CHORD QUARTER { SOPRANO B4 ALTO G4 TENOR E4 BASS E3 };
+        CHORD HALF    { SOPRANO A4 ALTO F#4 TENOR D4 BASS D3 };
+    }
+
+    MEASURE 2 {
+        CHORD QUARTER { SOPRANO G4 ALTO E4 TENOR C4 BASS C3 };
+        REST QUARTER;
+        CHORD HALF    { SOPRANO F#4 ALTO D4 TENOR B3 BASS B2 };
+    }
+
+    // La última frase se repite con calderón final
+    REPEAT 2 {
+        MEASURE 3 {
+            CHORD WHOLE { SOPRANO E4 ALTO B3 TENOR G3 BASS E2 } FERMATA;
+        }
+    } END
+}

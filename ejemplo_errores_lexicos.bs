@@ -1,0 +1,14 @@
+// ── Errores léxicos a propósito ────────────────────────────
+
+CHORALE CoralConErrores {
+    KEY E MINOR
+    TEMPO 72@           // CARACTER_NO_RECONOCIDO: @ no existe en BachScript
+    TIME 4/4
+
+    MEASURE 1 {
+        CHORD QUARTER { SOPRANO C9 ALTO G4 TENOR E4 BASS E3 };      // OCTAVA_INVALIDA: el piano llega a 8
+        CHORD QUARTER { SOPRANO F##3 ALTO G4 TENOR E4 BASS E3 };    // ALTERACION_DUPLICADA: F##3
+        CHORD QUARTER { SOPRANO # ALTO G4 TENOR E4 BASS E3 };       // ALTERACION_HUERFANA: # sin nota
+        CHORDX QUARTER { SOPRANO B4 ALTO G4 TENOR E4 BASS E3 };     // TOKEN_INVALIDO: CHORDX no es keyword
+    }
+}

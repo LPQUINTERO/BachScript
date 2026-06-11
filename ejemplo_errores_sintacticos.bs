@@ -1,0 +1,21 @@
+// ── Errores sintácticos a propósito ────────────────────────
+
+CHORALE CoralDesordenado {
+    KEY E4 MINOR        // TONALIDAD_CON_OCTAVA: KEY va sin octava
+    TEMPO 72
+    TIME 44             // COMPAS_MAL_FORMADO: falta la diagonal 4/4
+
+    MEASURE 1 {
+        CHORD QUARTER { ALTO G4 SOPRANO B4 TENOR E4 BASS E3 };      // ORDEN_VOCES_INVALIDO: ALTO antes que SOPRANO
+        CHORD QUARTER { SOPRANO B4 ALTO G4 TENOR E4 };              // VOZ_FALTANTE: falta BASS
+        CHORD { SOPRANO B4 ALTO G4 TENOR E4 BASS E3 };              // DURACION_ESPERADA: CHORD sin duración
+        CHORD QUARTER { SOPRANO B ALTO G4 TENOR E4 BASS E3 };       // NOTA_SIN_OCTAVA: B sin octava
+    }
+
+    REPEAT 2 {
+        MEASURE 2 {
+            REST QUARTER;
+        }
+    }
+}
+// END_FALTANTE: el REPEAT de arriba nunca se cierra con END
