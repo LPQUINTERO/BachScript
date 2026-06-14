@@ -23,6 +23,17 @@ python main.py ejemplo.bs
 1. **Análisis léxico** → tabla de tokens (token, lexema, línea, columna)
 2. **Análisis sintáctico** → AST impreso en forma de árbol
 
+### IDE gráfico
+
+```bash
+pip install customtkinter   # solo para el IDE; el analizador no lo necesita
+python ide.py
+```
+
+Abre el editor gráfico (customtkinter): editor con resaltado de sintaxis, números de línea, botón **▶ Compilar (F5)** y paneles con la tabla de tokens y el AST. Los errores en Terminal son clicables y saltan a la línea en el editor. El resaltado de sintaxis reutiliza el lexer real para clasificar cada token.
+
+> El IDE usa `customtkinter` solo para la apariencia. El analizador (`main.py`) sigue sin dependencias externas.
+
 ## El lenguaje
 
 | Categoría | Palabras clave |
@@ -72,6 +83,7 @@ CHORALE JesuMeineFreude {
 | Archivo | Descripción |
 |---|---|
 | `main.py` | Punto de entrada por línea de comandos |
+| `ide.py` | IDE gráfico (customtkinter) sobre el lexer y el parser |
 | `lexer.py` / `bach_token.py` | Análisis léxico (4 AFDs) y definición de tokens |
 | `parser.py` / `ast_nodes.py` | Parser descendente recursivo y nodos del AST |
 | `bachscript_lenguaje.py` | Referencia del lenguaje |
