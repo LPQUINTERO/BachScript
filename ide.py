@@ -22,9 +22,11 @@ from tkinter import ttk, filedialog, messagebox
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from bach_token import TokenType
+from bach_token import TokenType, KEYWORDS
 from lexer import Lexer
 from parser import Parser
+from lexer_errors import filas_catalogo_lexico
+from parser_errors import filas_catalogo_sintactico
 from bachscript_lenguaje import CATEGORIAS, ESTRUCTURA_PROGRAMA
 
 
@@ -200,7 +202,9 @@ class IDE(ctk.CTk):
         self._tabs.pack(fill="both", expand=True)
         self._tab_terminal = self._panel_texto(self._tabs.add("Terminal"))
         self._tabla_tokens = self._panel_tokens(self._tabs.add("Tokens"))
+        self._panel_simbolos(self._tabs.add("Símbolos"))
         self._tab_ast = self._panel_texto(self._tabs.add("AST"))
+        self._panel_catalogo(self._tabs.add("Catálogo"))
         self._panel_ayuda(self._tabs.add("Ayuda"))
         self._tabs.set("Terminal")
 
@@ -234,6 +238,96 @@ class IDE(ctk.CTk):
         sb.pack(side="right", fill="y")
         tabla.pack(side="left", fill="both", expand=True)
         return tabla
+
+    def _treeview_aux(self, parent, columnas) -> ttk.Treeview:
+        cols = tuple(c[0] for c in columnas)
+        tabla = ttk.Treeview(parent, columns=cols, show="headings", style="Tok.Treeview")
+        for cid, texto, w in columnas:
+            tabla.heading(cid, text=texto)
+            tabla.column(cid, width=w, anchor="w")
+        sb = ctk.CTkScrollbar(parent, command=tabla.yview)
+        tabla.configure(yscrollcommand=sb.set)
+        sb.pack(side="right", fill="y")
+        tabla.pack(side="left", fill="both", expand=True)
+        return tabla
+
+    # ── Panel: Símbolos (tabla de símbolos) ──────────────────────────────────────
+
+    def _panel_simbolos(self, parent):
+        tabs = ctk.CTkTabview(parent, fg_color=BG_PANEL)
+        tabs.pack(fill="both", expand=True)
+
+        fid = tabs.add("Identificadores")
+        self._lbl_ids = tk.Label(fid, text="  Identificadores únicos: 0", bg=BG_PANEL,
+                                 fg=TENUE, font=("Segoe UI", 9), anchor="w")
+        self._lbl_ids.pack(fill="x")
+        self._tabla_ids = self._treeview_aux(
+            fid, (("lexema", "Lexema", 160), ("linea", "Primera línea", 100),
+                  ("col", "Columna", 80), ("reps", "Repeticiones", 100)))
+
+        fkw = tabs.add("Palabras reservadas")
+        tabla_kw = self._treeview_aux(fkw, (("kw", "Palabra reservada", 260),))
+        for p in sorted(KEYWORDS.keys()):
+            tabla_kw.insert("", "end", values=(p,))
+
+    def _actualizar_simbolos(self):
+        self._tabla_ids.delete(*self._tabla_ids.get_children())
+        vistos: dict[str, list] = {}
+        for t in self._tokens:
+            if t.tipo == TokenType.ID:
+                if t.valor not in vistos:
+                    vistos[t.valor] = [t.linea, t.columna, 1]
+                else:
+                    vistos[t.valor][2] += 1
+        self._lbl_ids.config(text=f"  Identificadores únicos: {len(vistos)}")
+        for nombre, (ln, col, reps) in vistos.items():
+            self._tabla_ids.insert("", "end", values=(nombre, ln, col, reps))
+
+    # ── Panel: Catálogo de errores ───────────────────────────────────────────────
+
+    def _panel_catalogo(self, parent):
+        ctk.CTkLabel(parent, text="Doble clic en una fila para cargar el ejemplo y analizarlo.",
+                     text_color=TENUE, font=("Segoe UI", 10), anchor="w").pack(fill="x", pady=(2, 4))
+        tabs = ctk.CTkTabview(parent, fg_color=BG_PANEL)
+        tabs.pack(fill="both", expand=True)
+        self._llenar_catalogo(self._tabla_catalogo(tabs.add("Léxico")), filas_catalogo_lexico())
+        self._llenar_catalogo(self._tabla_catalogo(tabs.add("Sintáctico")), filas_catalogo_sintactico())
+
+    def _tabla_catalogo(self, parent) -> ttk.Treeview:
+        tabla = self._treeview_aux(
+            parent, (("codigo", "Código", 175), ("descripcion", "Cuándo ocurre", 230),
+                     ("ejemplo", "Ejemplo inválido", 240)))
+        tabla.bind("<Double-1>", self._catalogo_doble_clic)
+        return tabla
+
+    def _llenar_catalogo(self, tabla: ttk.Treeview, filas: list[dict]):
+        tabla._ejemplos = {}
+        for fila in filas:
+            codigo = fila["codigo"]
+            ej = fila.get("ejemplo", "")
+            tabla._ejemplos[codigo] = ej
+            ej_corto = ej.replace("\n", " ↵ ")
+            if len(ej_corto) > 70:
+                ej_corto = ej_corto[:67] + "…"
+            tabla.insert("", "end", iid=codigo,
+                         values=(codigo, fila.get("descripcion", ""), ej_corto))
+
+    def _catalogo_doble_clic(self, event):
+        tabla = event.widget
+        sel = tabla.selection()
+        if not sel:
+            return
+        ejemplo = getattr(tabla, "_ejemplos", {}).get(sel[0], "")
+        if not ejemplo.strip():
+            messagebox.showinfo("Catálogo", "Este código no tiene un ejemplo cargable.")
+            return
+        self._editor.delete("1.0", "end")
+        self._editor.insert("1.0", ejemplo)
+        self._archivo = None
+        self.title(self._TITULO)
+        self._colorear()
+        self._numeros.refrescar()
+        self._compilar()
 
     def _panel_ayuda(self, parent):
         txt = tk.Text(parent, bg=BG_PANEL, fg=TXT, font=FUENTE_MONO_S, wrap="word",
@@ -339,6 +433,7 @@ class IDE(ctk.CTk):
         self._pintar_terminal(err_lex, err_sin)
         self._marcar_lineas_error(err_lex + err_sin)
         self._llenar_tokens()
+        self._actualizar_simbolos()
         self._llenar_ast()
 
         total = len(err_lex) + len(err_sin)

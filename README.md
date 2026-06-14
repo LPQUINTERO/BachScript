@@ -30,7 +30,7 @@ pip install customtkinter   # solo para el IDE; el analizador no lo necesita
 python ide.py
 ```
 
-Abre el editor gráfico (customtkinter): editor con resaltado de sintaxis, números de línea, botón **▶ Compilar (F5)** y paneles con la tabla de tokens y el AST. Los errores en Terminal son clicables y saltan a la línea en el editor. El resaltado de sintaxis reutiliza el lexer real para clasificar cada token.
+Abre el editor gráfico (customtkinter): editor con resaltado de sintaxis, números de línea, botón **▶ Compilar (F5)** y paneles de **Terminal**, **Tokens**, **Símbolos** (identificadores y palabras reservadas), **AST**, **Catálogo** (tablas de errores léxicos y sintácticos, con doble clic para cargar el ejemplo y analizarlo) y **Ayuda**. Los errores en Terminal son clicables y saltan a la línea en el editor. El resaltado de sintaxis reutiliza el lexer real para clasificar cada token.
 
 > El IDE usa `customtkinter` solo para la apariencia. El analizador (`main.py`) sigue sin dependencias externas.
 
