@@ -1,5 +1,4 @@
-#  lexer_errors.py  –  Catálogo de errores léxicos (BachScript)
-# =============================================================
+# Catálogo de errores léxicos.
 
 from __future__ import annotations
 
@@ -19,7 +18,7 @@ class CodigoErrorLexico(str, Enum):
     NUMERO_DECIMAL_INVALIDO = "NUMERO_DECIMAL_INVALIDO"
     OVERFLOW_NUMERICO_LEXICO = "OVERFLOW_NUMERICO_LEXICO"
 
-    # ── Específicos de notas musicales ────────────────────────
+    # Específicos de notas musicales
     NOTA_MAL_FORMADA = "NOTA_MAL_FORMADA"
     OCTAVA_INVALIDA = "OCTAVA_INVALIDA"
     ALTERACION_HUERFANA = "ALTERACION_HUERFANA"
