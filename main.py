@@ -1,17 +1,11 @@
-#  main.py  –  Punto de entrada del analizador BachScript
-# =========================================================
-#
-# Pipeline:
-#   1. Análisis léxico   → tabla de tokens
-#   2. Análisis sintáctico → AST
+# Punto de entrada: análisis léxico (tabla de tokens) y sintáctico (AST).
 
 import sys
 from lexer import Lexer, LexerError
 from parser import Parser, ParseError
 
 
-# ── Código de ejemplo embebido: coral a cuatro voces ─────────────────────────
-
+# Código de ejemplo embebido: coral a cuatro voces
 EJEMPLO = """
 // ── Coral de ejemplo en Mi menor ───────────────────────────
 
@@ -41,8 +35,7 @@ CHORALE JesuMeineFreude {
 """
 
 
-# ── Despliegue de tabla de tokens ────────────────────────────────────────────
-
+# Despliegue de tabla de tokens
 def imprimir_tabla_tokens(tokens) -> None:
     print("\n┌─────┬──────────────┬───────────────┬───────┬─────────┐")
     print("│ No. │ Token        │ Lexema        │ Línea │ Columna │")
@@ -58,8 +51,7 @@ def imprimir_tabla_tokens(tokens) -> None:
     print("└─────┴──────────────┴───────────────┴───────┴─────────┘")
 
 
-# ── Pipeline ─────────────────────────────────────────────────────────────────
-
+# Pipeline
 def compilar(fuente: str) -> None:
     print("=" * 56)
     print("        BachScript — Analizador Léxico-Sintáctico")
@@ -101,8 +93,7 @@ def compilar(fuente: str) -> None:
         sys.exit(1)
 
 
-# ── Entrada principal ────────────────────────────────────────────────────────
-
+# Entrada principal
 if __name__ == "__main__":
     if len(sys.argv) == 2:
         archivo = sys.argv[1]

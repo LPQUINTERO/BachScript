@@ -1,14 +1,6 @@
-"""ide.py – BachScript IDE (customtkinter, interfaz moderna)
+"""IDE gráfico de BachScript (customtkinter).
 
-Cáscara gráfica sobre el analizador léxico-sintáctico de BachScript.
-No reimplementa nada: el editor llama al mismo lexer y parser que la
-línea de comandos. El resaltado de sintaxis incluso reutiliza el lexer
-real para clasificar cada token.
-
-Requiere customtkinter (pip install customtkinter) solo para la interfaz;
-el analizador en sí (main.py) no necesita ninguna dependencia externa.
-
-    python ide.py
+Usa el mismo lexer y parser que main.py. Requiere: pip install customtkinter
 """
 
 import io
@@ -30,8 +22,7 @@ from parser_errors import filas_catalogo_sintactico
 from bachscript_lenguaje import CATEGORIAS, ESTRUCTURA_PROGRAMA
 
 
-# ── Paleta ─────────────────────────────────────────────────────────────────────
-
+# Paleta
 BG_EDITOR = "#1e1e1e"
 BG_PANEL  = "#1a1a1a"
 TXT       = "#d4d4d4"
@@ -68,8 +59,7 @@ FUENTE_MONO = ("Consolas", 13)
 FUENTE_MONO_S = ("Consolas", 11)
 
 
-# ── Canvas de números de línea ────────────────────────────────────────────────
-
+# Canvas de números de línea
 class NumeroLinea(tk.Canvas):
     """Números de línea sincronizados con el editor."""
 
@@ -109,8 +99,7 @@ class NumeroLinea(tk.Canvas):
         self.after_idle(self._redibujar)
 
 
-# ── IDE principal ─────────────────────────────────────────────────────────────
-
+# IDE principal
 class IDE(ctk.CTk):
     _TITULO = "BachScript IDE"
     _EXT = ".bs"
@@ -140,8 +129,7 @@ class IDE(ctk.CTk):
         self._colorear()
         self._numeros.refrescar()
 
-    # ── Barra superior ──────────────────────────────────────────────────────────
-
+    # Barra superior
     def _crear_barra(self):
         barra = ctk.CTkFrame(self, fg_color="#2a2a2a", height=52, corner_radius=0)
         barra.pack(fill="x")
@@ -175,8 +163,7 @@ class IDE(ctk.CTk):
                              command=lambda n=nombre: self._cargar_archivo(os.path.join(self._dir, n)))
         menu.tk_popup(self.winfo_pointerx(), self.winfo_pointery())
 
-    # ── Cuerpo: editor + paneles ────────────────────────────────────────────────
-
+    # Cuerpo: editor + paneles
     def _crear_cuerpo(self):
         cont = ctk.CTkFrame(self, fg_color="transparent")
         cont.pack(fill="both", expand=True, padx=6, pady=4)
@@ -251,8 +238,7 @@ class IDE(ctk.CTk):
         tabla.pack(side="left", fill="both", expand=True)
         return tabla
 
-    # ── Panel: Símbolos (tabla de símbolos) ──────────────────────────────────────
-
+    # Panel: Símbolos (tabla de símbolos)
     def _panel_simbolos(self, parent):
         tabs = ctk.CTkTabview(parent, fg_color=BG_PANEL)
         tabs.pack(fill="both", expand=True)
@@ -283,8 +269,7 @@ class IDE(ctk.CTk):
         for nombre, (ln, col, reps) in vistos.items():
             self._tabla_ids.insert("", "end", values=(nombre, ln, col, reps))
 
-    # ── Panel: Catálogo de errores ───────────────────────────────────────────────
-
+    # Panel: Catálogo de errores
     def _panel_catalogo(self, parent):
         ctk.CTkLabel(parent, text="Doble clic en una fila para cargar el ejemplo y analizarlo.",
                      text_color=TENUE, font=("Segoe UI", 10), anchor="w").pack(fill="x", pady=(2, 4))
@@ -351,8 +336,7 @@ class IDE(ctk.CTk):
             txt.insert("end", "\n")
         txt.configure(state="disabled")
 
-    # ── Statusbar ───────────────────────────────────────────────────────────────
-
+    # Statusbar
     def _crear_statusbar(self):
         barra = tk.Frame(self, bg="#007acc", height=24)
         barra.pack(fill="x", side="bottom")
@@ -370,8 +354,7 @@ class IDE(ctk.CTk):
         self._lbl_status.config(text=f"  {texto}", bg=color)
         self._lbl_cursor.config(bg=color)
 
-    # ── Edición / resaltado ─────────────────────────────────────────────────────
-
+    # Edición / resaltado
     def _configurar_tags_editor(self):
         self._editor.tag_configure("estructura", foreground=C_ESTRUCTURA)
         self._editor.tag_configure("encabezado", foreground=C_ENCABEZADO)
@@ -415,8 +398,7 @@ class IDE(ctk.CTk):
         linea, col = self._editor.index("insert").split(".")
         self._lbl_cursor.config(text=f"Ln {linea}, Col {int(col) + 1}")
 
-    # ── Compilar (2 fases) ──────────────────────────────────────────────────────
-
+    # Compilar (2 fases)
     def _compilar(self):
         codigo = self._editor.get("1.0", "end-1c")
         self._editor.tag_remove("error_line", "1.0", "end")
@@ -446,8 +428,7 @@ class IDE(ctk.CTk):
             self._status(f"Análisis exitoso — {n} tokens generados", "#107c10")
         self._tabs.set("Terminal")
 
-    # ── Pintado de paneles ──────────────────────────────────────────────────────
-
+    # Pintado de paneles
     def _esc(self, txt: tk.Text):
         txt.config(state="normal")
         txt.delete("1.0", "end")
@@ -520,8 +501,7 @@ class IDE(ctk.CTk):
             t.insert("1.0", buf.getvalue())
         self._fin(t)
 
-    # ── Archivos ────────────────────────────────────────────────────────────────
-
+    # Archivos
     def _nuevo(self):
         self._editor.delete("1.0", "end")
         self._archivo = None
@@ -576,8 +556,7 @@ class IDE(ctk.CTk):
         self.title(f"{self._TITULO} — {os.path.basename(ruta)}")
         self._status(f"Guardado: {os.path.basename(ruta)}")
 
-    # ── Atajos ──────────────────────────────────────────────────────────────────
-
+    # Atajos
     def _configurar_atajos(self):
         self.bind_all("<Control-n>", lambda _: self._nuevo())
         self.bind_all("<Control-o>", lambda _: self._abrir())
@@ -586,8 +565,7 @@ class IDE(ctk.CTk):
         self.bind_all("<F5>", lambda _: self._compilar())
 
 
-# ── Coral de bienvenida ───────────────────────────────────────────────────────
-
+# Coral de bienvenida
 _CODIGO_INICIAL = """// Bienvenido a BachScript. Pulsa F5 (o ▶ Compilar) para analizar.
 
 CHORALE JesuMeineFreude {

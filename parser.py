@@ -1,7 +1,6 @@
-#  parser.py  –  Analizador Sintáctico (Descendente Recursivo)
-# ============================================================
+# Analizador sintáctico descendente recursivo de BachScript.
 #
-#  Gramática de BachScript:
+# Gramática:
 #
 #  PROGRAMA    → CHORALE ID { ENCABEZADO* ELEMENTO* } | ENCABEZADO* ELEMENTO*
 #
@@ -24,7 +23,7 @@
 #                (en KEY va sin octava; en VOCES la octava es obligatoria)
 
 from bach_token import Token, TokenType
-from parser_errors import CodigoErrorSintactico
+from parser_errors import CodigoErrorSintactico, sugerencia_de
 from ast_nodes import (
     NodoPrograma, NodoTonalidad, NodoTempo, NodoCompas,
     NodoMeasure, NodoRepeat, NodoAcorde, NodoSilencio, NodoAST,
@@ -80,6 +79,12 @@ _NOMBRE_TOKEN = {
     TokenType.NUM:       "un número",
     TokenType.NOTA:      "una nota musical",
     TokenType.EOF:       "fin de archivo",
+}
+
+# Código de catálogo cuando falta una llave
+_CODIGO_LLAVE = {
+    TokenType.LBRACE: CodigoErrorSintactico.LLAVE_SIN_ABRIR,
+    TokenType.RBRACE: CodigoErrorSintactico.LLAVE_SIN_CERRAR,
 }
 
 
@@ -139,8 +144,7 @@ class Parser:
         self._pos: int = 0
         self.errores: list[str] = []   # errores acumulados por modo pánico
 
-    # ── API pública ──────────────────────────────────────────────────────────
-
+    # API pública
     def parsear(self) -> NodoPrograma:
         coral: str | None = None
         encabezados: list[NodoAST] = []
@@ -162,7 +166,14 @@ class Parser:
                 self._pos += 1
 
         # Verificar que llegamos al final del archivo
-        if self._actual().tipo != TokenType.EOF:
+        if self._actual().tipo == TokenType.RBRACE:
+            self.errores.append(str(ParseError(
+                "llave '}' de más: no hay ningún bloque abierto",
+                self._actual(),
+                sugerencia=sugerencia_de(CodigoErrorSintactico.LLAVE_INESPERADA),
+                codigo=CodigoErrorSintactico.LLAVE_INESPERADA,
+            )))
+        elif self._actual().tipo != TokenType.EOF:
             self.errores.append(
                 f"[Error Sintáctico] Línea {self._actual().linea}, "
                 f"Columna {self._actual().columna}: tokens inesperados al final "
@@ -175,8 +186,7 @@ class Parser:
             elementos=elementos,
         )
 
-    # ── Navegación por tokens ────────────────────────────────────────────────
-
+    # Navegación por tokens
     def _actual(self) -> Token:
         return self._tokens[self._pos]
 
@@ -184,7 +194,13 @@ class Parser:
         t = self._actual()
         if t.tipo != tipo:
             nombre = _NOMBRE_TOKEN.get(tipo, f"'{tipo.name}'")
-            raise ParseError(f"se esperaba {nombre}", t)
+            codigo = _CODIGO_LLAVE.get(tipo)
+            raise ParseError(
+                f"se esperaba {nombre}",
+                t,
+                sugerencia=sugerencia_de(codigo) if codigo else None,
+                codigo=codigo,
+            )
         self._pos += 1
         return t
 
@@ -275,8 +291,7 @@ class Parser:
         self._pos += 1
         return t.valor
 
-    # ── Gramática ────────────────────────────────────────────────────────────
-
+    # Gramática
     def _parsear_contenido(
         self,
         encabezados: list[NodoAST],

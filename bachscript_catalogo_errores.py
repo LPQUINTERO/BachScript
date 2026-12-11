@@ -1,6 +1,3 @@
-#  bachscript_catalogo_errores.py  –  Ejemplos BachScript por código de error
-# =============================================================================
-
 """
 Ejemplos inválidos reales del lenguaje BachScript para el catálogo en la GUI.
 Cada fragmento está pensado para disparar el código indicado al compilar.

@@ -1,5 +1,4 @@
-#  parser_errors.py  –  Catálogo de errores sintácticos (BachScript)
-# ==================================================================
+# Catálogo de errores sintácticos.
 
 from __future__ import annotations
 

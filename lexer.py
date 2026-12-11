@@ -1,20 +1,12 @@
-#  lexer.py  –  Analizador Léxico de BachScript (AFD implementado a mano)
-# ========================================================================
+# Analizador léxico de BachScript.
+# Cada tipo de token se reconoce con un AFD programado a mano:
+#   AFD-1  identificadores y palabras reservadas
+#   AFD-2  números enteros
+#   AFD-3  notas musicales (C4, F#3, Bb2)
+#   AFD-4  comentarios // y la diagonal de TIME 4/4
 #
-#  Autómatas implementados:
-#    AFD-1  Identificadores y palabras clave   letra (letra|dígito|_)*
-#    AFD-2  Números enteros                    dígito+
-#    AFD-3  Notas musicales                    [A-G] (#|b)? dígito?
-#    AFD-4  Comentarios                        / / hasta fin de línea
-#
-#  Diferencias con GameScript:
-#    - El símbolo # ya NO abre comentarios: es el sostenido (F#3).
-#      Los comentarios ahora son con // .
-#    - La / sola es un token (SLASH) para el compás: TIME 4/4.
-#
-#  El balanceo de bloques { } es responsabilidad del parser
-#  (error sintáctico), ya que es una propiedad de la gramática
-#  libre de contexto, no del lenguaje regular del lexer.
+# El # no es comentario, es el sostenido de las notas.
+# Las llaves { } las revisa el parser: balancearlas no es un lenguaje regular.
 
 import difflib
 
@@ -93,8 +85,7 @@ class Lexer:
             sugerencia = sugerencia_override
         self._errores.append(LexerError(mensaje, linea, columna, sugerencia, codigo=etiqueta))
 
-    # ── API pública ──────────────────────────────────────────────────────────
-
+    # API pública
     def tokenizar(self) -> list[Token]:
         """Punto de entrada principal. Devuelve la lista de tokens."""
         self._errores = []
@@ -108,8 +99,7 @@ class Lexer:
         self._tokens.append(Token(TokenType.EOF, "", self._linea, self._columna))
         return self._tokens
 
-    # ── Navegación por el texto ──────────────────────────────────────────────
-
+    # Navegación por el texto
     def _actual(self) -> str:
         """Carácter en la posición actual (sin avanzar)."""
         return self._fuente[self._pos] if not self._fin() else ""
@@ -135,7 +125,7 @@ class Lexer:
     def _fin(self) -> bool:
         return self._pos >= len(self._fuente)
 
-    # ── AFD-1  Identificadores / palabras clave ──────────────────────────────
+    # AFD-1: identificadores y palabras reservadas
     #
     #   q0 ──letra/_──► q1* ──letra|dígito|_──► q1*
     #                          (bucle)
@@ -173,7 +163,7 @@ class Lexer:
             tipo = TokenType.ID
         return Token(tipo, buf, inicio_lin, inicio_col)
 
-    # ── AFD-2  Números enteros ───────────────────────────────────────────────
+    # AFD-2: números enteros
     #
     #   q0 ──dígito──► q1* ──dígito──► q1*
     #                       (bucle)
@@ -201,7 +191,7 @@ class Lexer:
 
         return Token(TokenType.NUM, buf, inicio_lin, inicio_col)
 
-    # ── AFD-3  Notas musicales ───────────────────────────────────────────────
+    # AFD-3: notas musicales
     #
     #   q0 ──[A-G]──► q1* ──#|b──► q2* ──dígito──► q3*
     #                  q1 ──dígito──► q3*
@@ -278,7 +268,7 @@ class Lexer:
 
         return Token(TokenType.NOTA, buf, inicio_lin, inicio_col)
 
-    # ── AFD-4  Comentarios ───────────────────────────────────────────────────
+    # AFD-4: comentarios
     #
     #   q0 ──'/'──► q1 ──'/'──► q2* ──cualquier cosa──► q2*  (hasta \n)
     #   q1 sin segunda '/' → token SLASH (para TIME 4/4).
@@ -288,8 +278,7 @@ class Lexer:
         while not self._fin() and self._actual() != "\n":
             self._avanzar()
 
-    # ── Símbolos ─────────────────────────────────────────────────────────────
-
+    # Símbolos
     def _leer_simbolo(self) -> Token:
         inicio_col = self._columna
         inicio_lin = self._linea
@@ -307,14 +296,12 @@ class Lexer:
             case _:
                 return Token(TokenType.ERROR, c, inicio_lin, inicio_col)  # inalcanzable
 
-    # ── Espacios ─────────────────────────────────────────────────────────────
-
+    # Espacios
     def _saltar_espacios(self) -> None:
         while not self._fin() and self._actual() in " \t\r\n":
             self._avanzar()
 
-    # ── Despacho principal ────────────────────────────────────────────────────
-
+    # Despacho principal
     def _siguiente_token(self) -> None:
         c = self._actual()
 

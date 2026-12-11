@@ -1,15 +1,10 @@
-#  ast_nodes.py  –  Nodos del Árbol Sintáctico Abstracto (AST)
-# =============================================================
-#
-# Se conserva la clase base y la forma de impresión visual del AST
-# de GameScript, con nodos nuevos para el dominio musical.
+# Nodos del árbol sintáctico (AST) de BachScript.
 
 from __future__ import annotations
 from dataclasses import dataclass, field
 
 
-# ── Nodo base ────────────────────────────────────────────────────────────────
-
+# Nodo base
 class NodoAST:
     """Clase base para todos los nodos del AST."""
 
@@ -30,8 +25,7 @@ class NodoAST:
         return []
 
 
-# ── Programa ─────────────────────────────────────────────────────────────────
-
+# Programa
 @dataclass
 class NodoPrograma(NodoAST):
     coral: str | None
@@ -50,8 +44,7 @@ class NodoPrograma(NodoAST):
         return hijos
 
 
-# ── Encabezado ───────────────────────────────────────────────────────────────
-
+# Encabezado
 @dataclass
 class NodoTonalidad(NodoAST):
     nota: str       # E, F#, Bb...
@@ -78,8 +71,7 @@ class NodoCompas(NodoAST):
         return f"TIME  {self.numerador}/{self.denominador}"
 
 
-# ── Elementos ────────────────────────────────────────────────────────────────
-
+# Elementos
 @dataclass
 class NodoMeasure(NodoAST):
     numero: int
@@ -104,8 +96,7 @@ class NodoRepeat(NodoAST):
         return list(self.elementos)
 
 
-# ── Eventos ──────────────────────────────────────────────────────────────────
-
+# Eventos
 @dataclass
 class NodoAcorde(NodoAST):
     duracion: str               # WHOLE | HALF | QUARTER | EIGHTH | SIXTEENTH
@@ -136,8 +127,7 @@ class NodoSilencio(NodoAST):
         return f"REST  {self.duracion}"
 
 
-# ── Nodos auxiliares ─────────────────────────────────────────────────────────
-
+# Nodos auxiliares
 @dataclass
 class _GrupoAST(NodoAST):
     titulo: str

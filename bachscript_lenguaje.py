@@ -1,6 +1,3 @@
-#  bachscript_lenguaje.py  –  Referencia del lenguaje BachScript
-# ==============================================================
-
 """
 Documentación de palabras reservadas y estructura del lenguaje
 para el panel de ayuda de la GUI.

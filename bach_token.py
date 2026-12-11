@@ -1,63 +1,53 @@
-#  bach_token.py  –  Definición de tipos de token y clase Token
-# ==============================================================
-#
-# BachScript: lenguaje para arreglos corales a cuatro voces (SATB).
-#   - Estructura: CHORALE, MEASURE, REPEAT, END
-#   - Encabezado: KEY, TEMPO, TIME, MAJOR, MINOR
-#   - Voces: SOPRANO, ALTO, TENOR, BASS
-#   - Eventos: CHORD, REST, FERMATA
-#   - Duraciones: WHOLE, HALF, QUARTER, EIGHTH, SIXTEENTH
-#
-# Se mantiene la estructura de GameScript: TokenType, KEYWORDS y Token.
+# Tipos de token y palabras reservadas de BachScript.
 
 from enum import Enum, auto
 
 
 class TokenType(Enum):
-    # ── Palabras reservadas - Estructura ─────────────────────
+    # Palabras reservadas - Estructura
     CHORALE  = auto()
     MEASURE  = auto()
     REPEAT   = auto()
     END      = auto()
 
-    # ── Palabras reservadas - Encabezado ─────────────────────
+    # Palabras reservadas - Encabezado
     KEY      = auto()
     TEMPO    = auto()
     TIME     = auto()
     MAJOR    = auto()
     MINOR    = auto()
 
-    # ── Palabras reservadas - Voces (siempre en orden SATB) ──
+    # Palabras reservadas - Voces (siempre en orden SATB)
     SOPRANO  = auto()
     ALTO     = auto()
     TENOR    = auto()
     BASS     = auto()
 
-    # ── Palabras reservadas - Eventos ────────────────────────
+    # Palabras reservadas - Eventos
     CHORD    = auto()
     REST     = auto()
     FERMATA  = auto()
 
-    # ── Palabras reservadas - Duraciones ─────────────────────
+    # Palabras reservadas - Duraciones
     WHOLE     = auto()   # redonda
     HALF      = auto()   # blanca
     QUARTER   = auto()   # negra
     EIGHTH    = auto()   # corchea
     SIXTEENTH = auto()   # semicorchea
 
-    # ── Literales ────────────────────────────────────────────
+    # Literales
     ID       = auto()   # identificador: JesuMeineFreude, Coral1...
     NUM      = auto()   # número entero: 72, 4, 1...
     NOTA     = auto()   # nota musical: C4, F#3, Bb2, E (sin octava en KEY)
 
-    # ── Símbolos ─────────────────────────────────────────────
+    # Símbolos
     LBRACE    = auto()  # {
     RBRACE    = auto()  # }
     SEMICOLON = auto()  # ;
     COMMA     = auto()  # ,
     SLASH     = auto()  # /  (compás 4/4)
 
-    # ── Especiales ───────────────────────────────────────────
+    # Especiales
     COMMENT  = auto()   # // …  (ignorado por el parser)
     ERROR    = auto()   # keyword mal escrita (error léxico, ignorado por el parser)
     EOF      = auto()
