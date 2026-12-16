@@ -2,7 +2,7 @@
 
 Analizador léxico-sintáctico para **BachScript**, un lenguaje para describir arreglos de acordes a cuatro voces (corales SATB, al estilo de los corales de Bach). Proyecto de la materia *Lenguajes y Autómatas I* — Instituto Tecnológico de Tepic.
 
-Hereda la arquitectura de [GameScript](https://github.com/LPQUINTERO/GameScript): lexer con AFDs implementados a mano, parser descendente recursivo con modo pánico, AST con impresión visual y catálogos de errores con códigos y sugerencias. No incluye análisis semántico.
+Incluye: lexer con AFDs implementados a mano, parser descendente recursivo con modo pánico, AST con impresión visual y catálogos de errores con códigos y sugerencias. No incluye análisis semántico.
 
 ## Requisitos
 
@@ -46,7 +46,7 @@ Abre el editor gráfico (customtkinter): editor con resaltado de sintaxis, núme
 
 Las **notas musicales** son tokens propios: letra `A`–`G` + alteración opcional (`#` sostenido, `b` bemol) + octava `0`–`8`. Ejemplos: `C4`, `F#3`, `Bb2`. En `KEY` la nota va **sin** octava (`KEY E MINOR`); dentro de `CHORD` la octava es **obligatoria** (`SOPRANO B4`).
 
-Los comentarios son con `//` — a diferencia de GameScript, el `#` no comenta: es el sostenido.
+Los comentarios son con `//`; el `#` no comenta: es el sostenido.
 
 ### Ejemplo
 
