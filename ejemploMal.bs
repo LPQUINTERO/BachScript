@@ -6,12 +6,12 @@ CHORALE CoralRoto {
     TIME 3/4
 
     MEASURE 1 {
-        CHORD QUARTER { SOPRANO B4 SOPRANO G4 TENOR E4 BASS E3 };   // VOZ_DUPLICADA (sintáctico)
-        REST $ QUARTER;                                             // CARACTER_NO_RECONOCIDO (léxico)
-        CHORD EIGHTH { SOPRANO C9 ALTO G4 TENOR E4 BASS E3 };       // OCTAVA_INVALIDA (léxico)
+        CHORD QUARTER { SOPRANO B4 SOPRANO G4 TENOR E4 BASS E3 }    // VOZ_DUPLICADA (sintáctico)
+        REST $ QUARTER                                              // CARACTER_NO_RECONOCIDO (léxico)
+        CHORD EIGHTH { SOPRANO C9 ALTO G4 TENOR E4 BASS E3 }       // OCTAVA_INVALIDA (léxico)
     }
 
     MEASURE {           // NUMERO_ESPERADO: compás sin número (sintáctico)
-        REST HALF;
+        REST HALF
     }
 }

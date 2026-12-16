@@ -43,7 +43,6 @@ class TokenType(Enum):
     # Símbolos
     LBRACE    = auto()  # {
     RBRACE    = auto()  # }
-    SEMICOLON = auto()  # ;
     COMMA     = auto()  # ,
     SLASH     = auto()  # /  (compás 4/4)
 

@@ -189,6 +189,21 @@ class Lexer:
             )
             return Token(TokenType.ERROR, buf, inicio_lin, inicio_col)
 
+        # 1MEASURE / 1Coral → letras pegadas al número: un solo token inválido
+        if self._actual().isalpha() or self._actual() == "_":
+            while not self._fin() and (self._actual().isalnum() or self._actual() == "_"):
+                buf += self._avanzar()
+            resto = buf.lstrip("0123456789").upper()
+            sug = f"¿Quisiste decir '{resto}'?" if resto in KEYWORDS else None
+            self._reportar_codigo(
+                CodigoErrorLexico.IDENTIFICADOR_INICIADO_CON_NUMERO,
+                inicio_lin,
+                inicio_col,
+                sugerencia_override=sug,
+                detalle=buf,
+            )
+            return Token(TokenType.ERROR, buf, inicio_lin, inicio_col)
+
         return Token(TokenType.NUM, buf, inicio_lin, inicio_col)
 
     # AFD-3: notas musicales
@@ -289,8 +304,6 @@ class Lexer:
                 return Token(TokenType.LBRACE, "{", inicio_lin, inicio_col)
             case "}":
                 return Token(TokenType.RBRACE, "}", inicio_lin, inicio_col)
-            case ";":
-                return Token(TokenType.SEMICOLON, ";", inicio_lin, inicio_col)
             case ",":
                 return Token(TokenType.COMMA, ",", inicio_lin, inicio_col)
             case _:
@@ -330,14 +343,17 @@ class Lexer:
             self._tokens.append(self._leer_identificador())
         elif c.isdigit():
             self._tokens.append(self._leer_numero())
-        elif c in "{};,":
+        elif c in "{},":
             self._tokens.append(self._leer_simbolo())
         else:
             lin, col = self._linea, self._columna
+            # ';' no existe en BachScript: cada evento termina solo (sin separador).
+            sug = "BachScript no usa ';': quítalo." if c == ";" else None
             self._reportar_codigo(
                 CodigoErrorLexico.CARACTER_NO_RECONOCIDO,
                 lin,
                 col,
+                sugerencia_override=sug,
                 detalle=c,
             )
             self._avanzar()

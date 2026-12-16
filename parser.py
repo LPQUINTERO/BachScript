@@ -11,8 +11,8 @@
 #  ELEMENTO    → MEASURE NUM { EVENTO* }
 #              | REPEAT NUM { ELEMENTO* } END
 #
-#  EVENTO      → CHORD DURACION { VOCES } (FERMATA)? (;)?
-#              | REST DURACION (;)?
+#  EVENTO      → CHORD DURACION { VOCES } (FERMATA)?
+#              | REST DURACION
 #
 #  VOCES       → SOPRANO NOTA ALTO NOTA TENOR NOTA BASS NOTA
 #                (siempre en orden SATB, las cuatro obligatorias)
@@ -73,7 +73,6 @@ _ORDEN_SATB = [TokenType.SOPRANO, TokenType.ALTO, TokenType.TENOR, TokenType.BAS
 _NOMBRE_TOKEN = {
     TokenType.LBRACE:    "'{' (apertura de bloque)",
     TokenType.RBRACE:    "'}' (cierre de bloque)",
-    TokenType.SEMICOLON: "';'",
     TokenType.SLASH:     "'/' (separador de compás)",
     TokenType.ID:        "un identificador",
     TokenType.NUM:       "un número",
@@ -175,7 +174,8 @@ class Parser:
             )))
         elif self._actual().tipo != TokenType.EOF:
             self.errores.append(
-                f"[Error Sintáctico] Línea {self._actual().linea}, "
+                f"[Error Sintáctico] [{CodigoErrorSintactico.CODIGO_DESPUES_DEL_PROGRAMA.value}] "
+                f"Línea {self._actual().linea}, "
                 f"Columna {self._actual().columna}: tokens inesperados al final "
                 f"(encontrado: '{self._actual().valor}')"
             )
@@ -316,9 +316,6 @@ class Parser:
                         self._actual(),
                         codigo=CodigoErrorSintactico.EVENTO_INVALIDO,
                     )
-                elif self._actual().tipo == TokenType.SEMICOLON:
-                    # ';' suelto (suele quedar tras recuperar un bloque): ignorar.
-                    self._pos += 1
                 elif self._actual().tipo == TokenType.ERROR:
                     # Token ya reportado como error léxico: avanzar con modo pánico sin duplicar el error.
                     self._pos += 1
@@ -326,7 +323,11 @@ class Parser:
                            and self._actual().tipo != TokenType.EOF):
                         self._pos += 1
                 else:
-                    raise ParseError("token no esperado", self._actual())
+                    raise ParseError(
+                        "token no esperado",
+                        self._actual(),
+                        codigo=CodigoErrorSintactico.TOKEN_INESPERADO,
+                    )
             except ParseError as e:
                 # No duplicar si el token ya fue reportado como error léxico.
                 if e.token.tipo != TokenType.ERROR:
@@ -448,12 +449,9 @@ class Parser:
         eventos: list[NodoAST] = []
 
         while (self._actual().tipo in _INICIO_EVENTO
-               or self._actual().tipo in {TokenType.ERROR, TokenType.SEMICOLON}):
+               or self._actual().tipo == TokenType.ERROR):
             pos_inicial = self._pos
-            if self._actual().tipo == TokenType.SEMICOLON:
-                # ';' suelto (suele quedar tras recuperar un bloque): ignorar.
-                self._pos += 1
-            elif self._actual().tipo == TokenType.ERROR:
+            if self._actual().tipo == TokenType.ERROR:
                 # Token ya reportado como error léxico: saltar hasta el próximo punto seguro.
                 self._pos += 1
                 while (self._actual().tipo not in _SINCRONIZACION
@@ -474,7 +472,7 @@ class Parser:
 
         return eventos
 
-    # EVENTO → CHORD DURACION { VOCES } (FERMATA)? (;)? | REST DURACION (;)?
+    # EVENTO → CHORD DURACION { VOCES } (FERMATA)? | REST DURACION
     def _parsear_evento(self) -> NodoAST:
         t = self._actual()
 
@@ -490,7 +488,7 @@ class Parser:
                     codigo=CodigoErrorSintactico.EVENTO_INVALIDO,
                 )
 
-    # CHORD → CHORD DURACION { SOPRANO NOTA ALTO NOTA TENOR NOTA BASS NOTA } (FERMATA)? (;)?
+    # CHORD → CHORD DURACION { SOPRANO NOTA ALTO NOTA TENOR NOTA BASS NOTA } (FERMATA)?
     def _parsear_chord(self) -> NodoAcorde:
         kw = self._consumir(TokenType.CHORD)
         self._verificar_continuacion(kw, "la duración (WHOLE/HALF/QUARTER/…)")
@@ -510,7 +508,6 @@ class Parser:
         self._consumir(TokenType.RBRACE)
 
         fermata = self._coincide(TokenType.FERMATA)
-        self._coincide(TokenType.SEMICOLON)
 
         return NodoAcorde(
             duracion=duracion,
@@ -596,10 +593,9 @@ class Parser:
 
         return notas
 
-    # REST → REST DURACION (;)?
+    # REST → REST DURACION
     def _parsear_rest(self) -> NodoSilencio:
         kw = self._consumir(TokenType.REST)
         self._verificar_continuacion(kw, "la duración del silencio")
         duracion = self._consumir_duracion()
-        self._coincide(TokenType.SEMICOLON)
         return NodoSilencio(duracion=duracion)

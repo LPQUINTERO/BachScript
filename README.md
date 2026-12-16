@@ -30,7 +30,7 @@ pip install customtkinter   # solo para el IDE; el analizador no lo necesita
 python ide.py
 ```
 
-Abre el editor gráfico (customtkinter): editor con resaltado de sintaxis, números de línea, botón **▶ Compilar (F5)** y paneles de **Terminal**, **Tokens**, **Símbolos** (identificadores y palabras reservadas), **AST**, **Catálogo** (tablas de errores léxicos y sintácticos, con doble clic para cargar el ejemplo y analizarlo) y **Ayuda**. Los errores en Terminal son clicables y saltan a la línea en el editor. El resaltado de sintaxis reutiliza el lexer real para clasificar cada token.
+Abre el editor gráfico (customtkinter): editor con resaltado de sintaxis, números de línea, botón **▶ Compilar (F5)** y paneles de **Terminal**, **Tokens**, **Símbolos** (lexemas únicos con sus posiciones, identificadores y palabras reservadas), **AST**, **Catálogo** (tablas de errores léxicos y sintácticos, con doble clic para cargar el ejemplo y analizarlo) y **Ayuda**. Los errores en Terminal son clicables y saltan a la línea en el editor. El resaltado de sintaxis reutiliza el lexer real para clasificar cada token.
 
 > El IDE usa `customtkinter` solo para la apariencia. El analizador (`main.py`) sigue sin dependencias externas.
 
@@ -58,14 +58,14 @@ CHORALE JesuMeineFreude {
     TIME 4/4
 
     MEASURE 1 {
-        CHORD QUARTER { SOPRANO B4 ALTO G4 TENOR E4 BASS E3 };
-        REST QUARTER;
-        CHORD HALF    { SOPRANO A4 ALTO F#4 TENOR D4 BASS D3 };
+        CHORD QUARTER { SOPRANO B4 ALTO G4 TENOR E4 BASS E3 }
+        REST QUARTER
+        CHORD HALF    { SOPRANO A4 ALTO F#4 TENOR D4 BASS D3 }
     }
 
     REPEAT 2 {
         MEASURE 2 {
-            CHORD WHOLE { SOPRANO E4 ALTO B3 TENOR G3 BASS E2 } FERMATA;
+            CHORD WHOLE { SOPRANO E4 ALTO B3 TENOR G3 BASS E2 } FERMATA
         }
     } END
 }

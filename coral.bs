@@ -1,0 +1,13 @@
+// Bienvenido a BachScript. Pulsa F5 (o ▶ Compilar) para analizar.
+
+CHORALE JesuMeineFreude {
+    KEY E MINOR
+    TEMPO 72
+    TIME 4/4
+
+    MEASURE 1 {
+        CHORD QUARTER { SOPRANO B4 ALTO G4 TENOR E4 BASS E3 }
+        CHORD QUARTER { SOPRANO B4 ALTO G4 TENOR E4 BASS E3 }
+        CHORD HALF    { SOPRANO A4 ALTO F#4 TENOR D4 BASS D3 }
+    }
+}

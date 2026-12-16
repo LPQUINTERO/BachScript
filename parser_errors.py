@@ -74,7 +74,7 @@ _SUGERENCIAS: dict[CodigoErrorSintactico, str] = {
     CodigoErrorSintactico.ENCABEZADO_FUERA_DE_LUGAR: "KEY, TEMPO y TIME van al inicio del CHORALE, antes de los MEASURE.",
     CodigoErrorSintactico.COMPAS_MAL_FORMADO: "El compás se escribe con dos números y diagonal: TIME 4/4, TIME 3/4.",
     CodigoErrorSintactico.EVENTO_INVALIDO: "Dentro de MEASURE solo van CHORD y REST.",
-    CodigoErrorSintactico.EVENTO_INCOMPLETO: "Ej.: CHORD QUARTER { SOPRANO B4 ALTO G4 TENOR E4 BASS E3 };",
+    CodigoErrorSintactico.EVENTO_INCOMPLETO: "Ej.: CHORD QUARTER { SOPRANO B4 ALTO G4 TENOR E4 BASS E3 }",
     CodigoErrorSintactico.ACORDE_MAL_FORMADO: "CHORD duración { SOPRANO nota ALTO nota TENOR nota BASS nota } [FERMATA]",
     CodigoErrorSintactico.MEASURE_MAL_FORMADO: "MEASURE número { eventos } — ej. MEASURE 1 { CHORD … }",
     CodigoErrorSintactico.REPEAT_MAL_FORMADO: "REPEAT número { MEASURE … } END",

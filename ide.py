@@ -243,31 +243,51 @@ class IDE(ctk.CTk):
         tabs = ctk.CTkTabview(parent, fg_color=BG_PANEL)
         tabs.pack(fill="both", expand=True)
 
+        flex = tabs.add("Lexemas")
+        self._lbl_lex = tk.Label(flex, text="  Lexemas únicos: 0", bg=BG_PANEL,
+                                 fg=TENUE, font=("Segoe UI", 9), anchor="w")
+        self._lbl_lex.pack(fill="x")
+        self._tabla_lex = self._treeview_aux(
+            flex, (("lexema", "Lexema", 120), ("tipo", "Token", 100),
+                   ("reps", "Repeticiones", 90),
+                   ("pos", "Apariciones (línea:columna)", 320)))
+
         fid = tabs.add("Identificadores")
         self._lbl_ids = tk.Label(fid, text="  Identificadores únicos: 0", bg=BG_PANEL,
                                  fg=TENUE, font=("Segoe UI", 9), anchor="w")
         self._lbl_ids.pack(fill="x")
         self._tabla_ids = self._treeview_aux(
-            fid, (("lexema", "Lexema", 160), ("linea", "Primera línea", 100),
-                  ("col", "Columna", 80), ("reps", "Repeticiones", 100)))
+            fid, (("lexema", "Lexema", 160), ("reps", "Repeticiones", 90),
+                  ("pos", "Apariciones (línea:columna)", 320)))
 
         fkw = tabs.add("Palabras reservadas")
         tabla_kw = self._treeview_aux(fkw, (("kw", "Palabra reservada", 260),))
         for p in sorted(KEYWORDS.keys()):
             tabla_kw.insert("", "end", values=(p,))
+        tabs.set("Lexemas")
 
     def _actualizar_simbolos(self):
-        self._tabla_ids.delete(*self._tabla_ids.get_children())
-        vistos: dict[str, list] = {}
+        self._tabla_lex.delete(*self._tabla_lex.get_children())
+        # Cada lexema único guarda la lista de todas sus posiciones (línea, columna).
+        lexemas: dict[tuple, list] = {}
         for t in self._tokens:
-            if t.tipo == TokenType.ID:
-                if t.valor not in vistos:
-                    vistos[t.valor] = [t.linea, t.columna, 1]
-                else:
-                    vistos[t.valor][2] += 1
+            if t.tipo in (TokenType.EOF, TokenType.ERROR):
+                continue
+            lexemas.setdefault((t.valor, t.tipo.name), []).append((t.linea, t.columna))
+        self._lbl_lex.config(text=f"  Lexemas únicos: {len(lexemas)}  ·  "
+                                  f"Tokens totales: {sum(len(p) for p in lexemas.values())}")
+        for (valor, tipo), pos in lexemas.items():
+            self._tabla_lex.insert("", "end", values=(valor, tipo, len(pos), self._fmt_pos(pos)))
+
+        self._tabla_ids.delete(*self._tabla_ids.get_children())
+        vistos = {v: p for (v, tipo), p in lexemas.items() if tipo == TokenType.ID.name}
         self._lbl_ids.config(text=f"  Identificadores únicos: {len(vistos)}")
-        for nombre, (ln, col, reps) in vistos.items():
-            self._tabla_ids.insert("", "end", values=(nombre, ln, col, reps))
+        for nombre, pos in vistos.items():
+            self._tabla_ids.insert("", "end", values=(nombre, len(pos), self._fmt_pos(pos)))
+
+    @staticmethod
+    def _fmt_pos(posiciones) -> str:
+        return ", ".join(f"{ln}:{col}" for ln, col in posiciones)
 
     # Panel: Catálogo de errores
     def _panel_catalogo(self, parent):
@@ -574,9 +594,9 @@ CHORALE JesuMeineFreude {
     TIME 4/4
 
     MEASURE 1 {
-        CHORD QUARTER { SOPRANO B4 ALTO G4 TENOR E4 BASS E3 };
-        CHORD QUARTER { SOPRANO B4 ALTO G4 TENOR E4 BASS E3 };
-        CHORD HALF    { SOPRANO A4 ALTO F#4 TENOR D4 BASS D3 };
+        CHORD QUARTER { SOPRANO B4 ALTO G4 TENOR E4 BASS E3 }
+        CHORD QUARTER { SOPRANO B4 ALTO G4 TENOR E4 BASS E3 }
+        CHORD HALF    { SOPRANO A4 ALTO F#4 TENOR D4 BASS D3 }
     }
 }
 """

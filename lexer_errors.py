@@ -38,7 +38,7 @@ class CodigoErrorLexico(str, Enum):
 _CATALOGO: dict[CodigoErrorLexico, tuple[str, str]] = {
     CodigoErrorLexico.CARACTER_INVALIDO: (
         "Carácter inválido '{detalle}'",
-        "Quita el símbolo o usa solo letras, dígitos, llaves, ;, ,, / y notas (C4, F#3, Bb2).",
+        "Quita el símbolo o usa solo letras, dígitos, llaves, ,, / y notas (C4, F#3, Bb2).",
     ),
     CodigoErrorLexico.CARACTER_NO_RECONOCIDO: (
         "Carácter no reconocido '{detalle}'",
@@ -46,7 +46,7 @@ _CATALOGO: dict[CodigoErrorLexico, tuple[str, str]] = {
     ),
     CodigoErrorLexico.SIMBOLO_INESPERADO: (
         "Símbolo inesperado '{detalle}'",
-        "Revisa delimitadores permitidos: llaves, ;, , y / en el compás.",
+        "Revisa delimitadores permitidos: llaves, , y / en el compás.",
     ),
     CodigoErrorLexico.TOKEN_INVALIDO: (
         "Token inválido '{detalle}'",
@@ -102,7 +102,7 @@ _CATALOGO: dict[CodigoErrorLexico, tuple[str, str]] = {
     ),
     CodigoErrorLexico.DELIMITADOR_INVALIDO: (
         "Delimitador inválido '{detalle}'",
-        "Usa llaves, ; y , según la gramática.",
+        "Usa llaves y , según la gramática.",
     ),
     CodigoErrorLexico.BLOQUE_SIN_CERRAR: (
         "Falta la llave `}}` para cerrar un bloque `{{` abierto en la línea {linea_bloque}",
@@ -171,7 +171,7 @@ _CATEGORIAS_LEXICO: dict[CodigoErrorLexico, str] = {
     CodigoErrorLexico.ALTERACION_HUERFANA: "Notas musicales",
     CodigoErrorLexico.ALTERACION_DUPLICADA: "Notas musicales",
     CodigoErrorLexico.COMENTARIO_MAL_FORMADO: "Comentarios //",
-    CodigoErrorLexico.DELIMITADOR_INVALIDO: "Delimitadores { } ;",
+    CodigoErrorLexico.DELIMITADOR_INVALIDO: "Delimitadores { }",
     CodigoErrorLexico.BLOQUE_SIN_CERRAR: "Bloques CHORALE / MEASURE / REPEAT",
     CodigoErrorLexico.BLOQUE_HUERFANO: "Bloques CHORALE / MEASURE / REPEAT",
     CodigoErrorLexico.ARCHIVO_VACIO: "Programa",

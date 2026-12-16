@@ -47,8 +47,8 @@ CATEGORIAS: list[dict] = [
         "titulo": "Eventos",
         "color": "#CE93D8",
         "items": [
-            ("CHORD", "dur { voces } [FERMATA]", "Acorde a 4 voces. Ej: CHORD QUARTER { SOPRANO B4 ALTO G4 TENOR E4 BASS E3 };"),
-            ("REST", "duración", "Silencio. Ej: REST QUARTER;"),
+            ("CHORD", "dur { voces } [FERMATA]", "Acorde a 4 voces. Ej: CHORD QUARTER { SOPRANO B4 ALTO G4 TENOR E4 BASS E3 }"),
+            ("REST", "duración", "Silencio. Ej: REST QUARTER"),
             ("FERMATA", "", "Calderón sobre el acorde (opcional, después de })"),
         ],
     },
@@ -79,7 +79,6 @@ CATEGORIAS: list[dict] = [
         "items": [
             ("{ }", "", "Delimitan bloques (CHORALE, MEASURE, REPEAT, CHORD)"),
             ("/", "", "Separador del compás en TIME 4/4"),
-            (";", "", "Opcional al final de cada evento"),
             ("//", "", "Comentario hasta fin de línea (# ya no comenta: es sostenido)"),
         ],
     },
